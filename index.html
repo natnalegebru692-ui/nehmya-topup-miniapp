@@ -12,6 +12,7 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #22c55e;
+      --accent-dark: #052e16;
       --danger: #ef4444;
       --border: #334155;
     }
@@ -23,88 +24,193 @@
       color: var(--text);
     }
     h1 { font-size: 20px; margin: 0 0 4px; }
-    .sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .step-pill {
+      text-align: center;
+      padding: 6px 4px;
+      border-radius: 8px;
+      font-size: 11px;
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .step-pill.active {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+      border-radius: 14px;
+      padding: 16px;
       margin-bottom: 14px;
     }
+    .page { display: none; }
+    .page.active { display: block; }
     .grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      gap: 10px;
     }
-    .pkg {
+    .choice {
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
+      border-radius: 12px;
+      padding: 12px;
       background: #0f172a;
       cursor: pointer;
       text-align: left;
       color: var(--text);
     }
-    .pkg.active {
+    .choice.active {
       border-color: var(--accent);
-      outline: 2px solid rgba(34, 197, 94, 0.25);
+      outline: 2px solid rgba(34, 197, 94, 0.28);
+      background: rgba(34, 197, 94, 0.08);
     }
-    .pkg strong { display: block; font-size: 14px; }
-    .pkg span { color: var(--muted); font-size: 12px; }
-    label { display: block; font-size: 13px; margin: 10px 0 4px; color: #cbd5e1; }
-    input, select {
+    .choice strong { display: block; font-size: 14px; }
+    .choice span { color: var(--muted); font-size: 12px; }
+    label { display: block; font-size: 13px; margin: 12px 0 5px; color: #cbd5e1; }
+    input {
       width: 100%;
-      padding: 10px;
-      border-radius: 8px;
+      padding: 11px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: #0f172a;
       color: var(--text);
       font-size: 14px;
     }
-    button.submit {
-      width: 100%;
+    .acct-box {
+      background: #0f172a;
+      border: 1px dashed var(--accent);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .acct-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .acct-num {
+      font-size: 16px;
+      font-weight: 700;
+      color: #86efac;
+      word-break: break-all;
+    }
+    .copy-btn {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .nav {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    button.btn {
+      flex: 1;
       padding: 13px;
       border: none;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #052e16;
+      border-radius: 11px;
       font-weight: 700;
       font-size: 15px;
       cursor: pointer;
     }
-    button.submit:disabled { opacity: 0.6; cursor: not-allowed; }
-    .msg { margin-top: 10px; font-size: 13px; }
+    button.primary { background: var(--accent); color: var(--accent-dark); }
+    button.secondary { background: #334155; color: var(--text); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .summary {
+      font-size: 13px;
+      color: #cbd5e1;
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+    .msg { margin-top: 12px; font-size: 13px; }
     .ok { color: var(--accent); }
     .err { color: var(--danger); }
   </style>
 </head>
 <body>
   <h1>Nehmya Top-Up</h1>
-  <div class="sub">Japan-region eFootball coin order form</div>
+  <div class="sub">ደረጃ በደረጃ የeFootball ኮይን ማዘዣ</div>
 
-  <div class="card">
-    <div style="font-weight:600;margin-bottom:8px;">1. ፓኬጅ ምረጥ</div>
-    <div class="grid" id="packages"></div>
+  <div class="steps" id="stepPills">
+    <div class="step-pill active">1. ኮይን</div>
+    <div class="step-pill">2. አካውንት</div>
+    <div class="step-pill">3. ክፍያ</div>
+    <div class="step-pill">4. ደረሰኝ</div>
   </div>
 
-  <form class="card" id="orderForm">
-    <div style="font-weight:600;">2. የአካውንት እና የክፍያ መረጃ</div>
+  <!-- PAGE 1: COINS -->
+  <section class="card page active" id="page1">
+    <div style="font-weight:700;margin-bottom:10px;">የኮይን ፓኬጅ ምረጥ</div>
+    <div class="grid" id="packages"></div>
+    <div class="nav">
+      <button type="button" class="btn primary" onclick="goPage(2)">ቀጥል →</button>
+    </div>
+  </section>
+
+  <!-- PAGE 2: EMAIL & PASSWORD -->
+  <section class="card page" id="page2">
+    <div class="summary" id="sumPage2"></div>
+    <div style="font-weight:700;margin-bottom:6px;">የKonami / አካውንት መረጃ</div>
 
     <label for="email">Account Email</label>
     <input type="email" id="email" required placeholder="example@gmail.com" />
 
-    <label for="postal">Postal Code (Japan)</label>
-    <input type="text" id="postal" required placeholder="ምሳሌ: 100-0001 ወይም 1000001" />
+    <label for="password">Account Password</label>
+    <input type="password" id="password" required placeholder="የአካውንት ፓስወርድ" />
 
-    <label for="method">Payment Method</label>
-    <select id="method" required>
-      <option value="Telebirr">Telebirr</option>
-      <option value="CBE">Commercial Bank of Ethiopia (CBE)</option>
-      <option value="Abyssinia">Bank of Abyssinia</option>
-      <option value="Awash">Awash Bank</option>
-      <option value="Coop">Cooperative Bank of Oromia (Coop)</option>
-      <option value="Cash">Cash</option>
-    </select>
+    <label for="postal">Postal Code (Japan)</label>
+    <input type="text" id="postal" required placeholder="ምሳሌ: 100-0001" />
+
+    <div class="nav">
+      <button type="button" class="btn secondary" onclick="goPage(1)">← ተመለስ</button>
+      <button type="button" class="btn primary" onclick="validatePage2()">ቀጥል →</button>
+    </div>
+  </section>
+
+  <!-- PAGE 3: PAYMENT METHOD -->
+  <section class="card page" id="page3">
+    <div class="summary" id="sumPage3"></div>
+    <div style="font-weight:700;margin-bottom:10px;">የክፍያ መንገድ ምረጥ</div>
+    <div class="grid" id="methods"></div>
+    <div class="nav">
+      <button type="button" class="btn secondary" onclick="goPage(2)">← ተመለስ</button>
+      <button type="button" class="btn primary" onclick="preparePage4()">ቀጥል →</button>
+    </div>
+  </section>
+
+  <!-- PAGE 4: ACCOUNT DETAILS & RECEIPT -->
+  <form class="card page" id="page4">
+    <div class="summary" id="sumPage4"></div>
+
+    <div class="acct-box">
+      <div style="font-size:12px;color:#94a3b8;">የመረጥከው መክፈያ አካውንት</div>
+      <div style="font-weight:700;margin-top:2px;" id="acctTitle"></div>
+      <div class="acct-row">
+        <div class="acct-num" id="acctNumber"></div>
+        <button type="button" class="copy-btn" onclick="copyAccount()">Copy</button>
+      </div>
+      <div style="font-size:12px;color:#cbd5e1;margin-top:6px;" id="acctHolder"></div>
+    </div>
 
     <label for="txRef">Transaction Ref (አማራጭ)</label>
     <input type="text" id="txRef" placeholder="FT26..." />
@@ -112,61 +218,135 @@
     <label for="receipt">የክፍያ ደረሰኝ ፎቶ</label>
     <input type="file" id="receipt" accept="image/*" required />
 
-    <div style="margin-top:14px;">
-      <button type="submit" class="submit" id="submitBtn">ትዕዛዝ ላክ</button>
+    <div class="nav">
+      <button type="button" class="btn secondary" onclick="goPage(3)">← ተመለስ</button>
+      <button type="submit" class="btn primary" id="submitBtn">ትዕዛዝ ላክ</button>
     </div>
     <div id="statusMsg" class="msg"></div>
   </form>
 
   <script>
-    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxsew_ice17N4ErCMNN8LvGQdN3TGjYtVBSk6PehS7kKel3DpBXabNf2xMsw6tU6T8/exec';
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxsew_ice17N4ErCMNN8LvGQDN3TGjYtVBSk6PehS7kke13DpBXabNf2xMsw6tU6T8/exec';
     const SHARED_SECRET = 'nehmya_topup_2026_secret';
 
     const PACKAGES = [
-      { name: '105 Coins', etb: 250 },
-      { name: '1050 Coins', etb: 2300 },
-      { name: '2130 Coins', etb: 4500 },
-      { name: '3250 Coins', etb: 6800 },
-      { name: '5700 Coins', etb: 11800 },
-      { name: '12000 Coins', etb: 24500 },
-      { name: '30000 Coins', etb: 59000 }
+      { name: '100 Coins', etb: 270 },
+      { name: '315 Coins', etb: 600 },
+      { name: '525 Coins', etb: 900 },
+      { name: '1,050 Coins', etb: 1500 },
+      { name: '2,100 Coins', etb: 3300 },
+      { name: '3,150 Coins', etb: 4800 },
+      { name: '5,250 Coins', etb: 7500 },
+      { name: '10,500 Coins', etb: 13700 },
+      { name: '15,750 Coins', etb: 19500 },
+      { name: '30,000 Coins', etb: 38000 }
     ];
 
+    const HOLDER_NAME = 'NATNAEL GEBRU HAILEMICHAEL';
+
+    const PAYMENT_ACCOUNTS = {
+      Telebirr: { label: 'Telebirr', account: '0946422826', holder: HOLDER_NAME },
+      CBE: { label: 'Commercial Bank of Ethiopia', account: '1000637489244', holder: HOLDER_NAME },
+      Abyssinia: { label: 'Bank of Abyssinia', account: '199601838', holder: HOLDER_NAME },
+      Awash: { label: 'Awash Bank', account: '013201579879200', holder: HOLDER_NAME },
+      Coop: { label: 'Cooperative Bank of Oromia', account: '1011700253983', holder: HOLDER_NAME }
+    };
+
     let selectedPkg = PACKAGES[0];
+    let selectedMethod = 'Telebirr';
+
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
+    if (tg) { tg.ready(); tg.expand(); }
 
     const pkgContainer = document.getElementById('packages');
     PACKAGES.forEach((p, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'pkg' + (idx === 0 ? ' active' : '');
+      btn.className = 'choice' + (idx === 0 ? ' active' : '');
       btn.innerHTML = `<strong>${p.name}</strong><span>${p.etb.toLocaleString()} ETB</span>`;
       btn.onclick = () => {
-        document.querySelectorAll('.pkg').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('#packages .choice').forEach(el => el.classList.remove('active'));
         btn.classList.add('active');
         selectedPkg = p;
+        updateSummaries();
       };
       pkgContainer.appendChild(btn);
     });
+
+    const methodContainer = document.getElementById('methods');
+    Object.keys(PAYMENT_ACCOUNTS).forEach((key, idx) => {
+      const item = PAYMENT_ACCOUNTS[key];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice' + (idx === 0 ? ' active' : '');
+      btn.innerHTML = `<strong>${key}</strong><span>${item.label}</span>`;
+      btn.onclick = () => {
+        document.querySelectorAll('#methods .choice').forEach(el => el.classList.remove('active'));
+        btn.classList.add('active');
+        selectedMethod = key;
+        updateSummaries();
+      };
+      methodContainer.appendChild(btn);
+    });
+
+    function goPage(num) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page' + num).classList.add('active');
+      document.querySelectorAll('.step-pill').forEach((pill, i) => {
+        pill.classList.toggle('active', i === num - 1);
+      });
+      updateSummaries();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function validatePage2() {
+      const email = document.getElementById('email').value.trim();
+      const pass = document.getElementById('password').value.trim();
+      const postal = document.getElementById('postal').value.trim();
+      if (!email || !pass || !postal) {
+        alert('እባክህ Email፣ Password እና Postal Code በትክክል ሙላ።');
+        return;
+      }
+      goPage(3);
+    }
+
+    function preparePage4() {
+      const acct = PAYMENT_ACCOUNTS[selectedMethod];
+      document.getElementById('acctTitle').textContent = acct.label;
+      document.getElementById('acctNumber').textContent = acct.account;
+      document.getElementById('acctHolder').textContent = 'ስም: ' + acct.holder + ' | መጠን: ' + selectedPkg.etb.toLocaleString() + ' ETB';
+      goPage(4);
+    }
+
+    function updateSummaries() {
+      const email = document.getElementById('email').value.trim();
+      const text = `ፓኬጅ: <b>${selectedPkg.name}</b> (${selectedPkg.etb.toLocaleString()} ETB)`
+        + (email ? ` • Email: <b>${email}</b>` : '')
+        + ` • ክፍያ: <b>${selectedMethod}</b>`;
+      document.getElementById('sumPage2').innerHTML = `ፓኬጅ: <b>${selectedPkg.name}</b> (${selectedPkg.etb.toLocaleString()} ETB)`;
+      document.getElementById('sumPage3').innerHTML = `ፓኬጅ: <b>${selectedPkg.name}</b> • Email: <b>${email || '-'}</b>`;
+      document.getElementById('sumPage4').innerHTML = text;
+    }
+
+    function copyAccount() {
+      const num = document.getElementById('acctNumber').textContent;
+      navigator.clipboard?.writeText(num);
+      alert('አካውንት ተቀድቷል: ' + num);
+    }
 
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
           const result = String(reader.result || '');
-          const base64 = result.split(',')[1] || '';
-          resolve({ base64, mime: file.type || 'image/jpeg' });
+          resolve({ base64: result.split(',')[1] || '', mime: file.type || 'image/jpeg' });
         };
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
     }
 
-    document.getElementById('orderForm').addEventListener('submit', async (e) => {
+    document.getElementById('page4').addEventListener('submit', async (e) => {
       e.preventDefault();
       const statusEl = document.getElementById('statusMsg');
       const submitBtn = document.getElementById('submitBtn');
@@ -175,11 +355,10 @@
       submitBtn.disabled = true;
 
       try {
-        const fileInput = document.getElementById('receipt');
-        const file = fileInput.files[0];
+        const file = document.getElementById('receipt').files[0];
         const receipt = file ? await fileToBase64(file) : { base64: '', mime: '' };
-
         const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : {};
+
         const payload = {
           secret: SHARED_SECRET,
           tgUserId: tgUser.id || '',
@@ -187,8 +366,9 @@
           packageName: selectedPkg.name,
           amountEtb: selectedPkg.etb,
           accountEmail: document.getElementById('email').value.trim(),
+          accountPassword: document.getElementById('password').value.trim(),
           postalCode: document.getElementById('postal').value.trim(),
-          paymentMethod: document.getElementById('method').value,
+          paymentMethod: selectedMethod,
           txRef: document.getElementById('txRef').value.trim(),
           receiptBase64: receipt.base64,
           receiptMime: receipt.mime
@@ -215,6 +395,8 @@
         submitBtn.disabled = false;
       }
     });
+
+    updateSummaries();
   </script>
 </body>
 </html>
