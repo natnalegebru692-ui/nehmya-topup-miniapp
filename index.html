@@ -7,41 +7,78 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
+      --bg: #070d19;
+      --card: #111b2e;
+      --card-2: #17243d;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #22c55e;
+      --accent-2: #10b981;
       --accent-dark: #052e16;
+      --gold: #f59e0b;
       --danger: #ef4444;
-      --border: #334155;
+      --border: #243554;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      padding: 16px;
-      background: var(--bg);
+      padding: 14px;
+      background: radial-gradient(circle at top, #132544 0%, var(--bg) 55%);
       color: var(--text);
+      min-height: 100vh;
     }
-    h1 { font-size: 20px; margin: 0 0 4px; }
-    .sub { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+    .hero {
+      background: linear-gradient(135deg, rgba(34,197,94,0.18), rgba(16,185,129,0.06));
+      border: 1px solid rgba(34,197,94,0.35);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #86efac;
+      background: rgba(34,197,94,0.14);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    h1 { font-size: 19px; margin: 0; letter-spacing: 0.2px; }
+    .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .profile-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: right;
+      min-width: 112px;
+    }
+    .profile-chip strong { display: block; font-size: 12px; color: #f8fafc; }
+    .profile-chip span { font-size: 11px; color: var(--muted); }
     .steps {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .step-pill {
       text-align: center;
-      padding: 6px 4px;
-      border-radius: 8px;
+      padding: 7px 4px;
+      border-radius: 10px;
       font-size: 11px;
       background: var(--card);
       color: var(--muted);
       border: 1px solid var(--border);
     }
     .step-pill.active {
-      background: rgba(34, 197, 94, 0.16);
+      background: rgba(34,197,94,0.18);
       color: #86efac;
       border-color: var(--accent);
       font-weight: 700;
@@ -49,45 +86,57 @@
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
     }
     .page { display: none; }
     .page.active { display: block; }
     .grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      gap: 9px;
     }
     .choice {
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
-      background: #0f172a;
+      padding: 11px;
+      background: var(--card-2);
       cursor: pointer;
       text-align: left;
       color: var(--text);
+      transition: transform 0.08s ease, border-color 0.15s ease;
     }
+    .choice:active { transform: scale(0.98); }
     .choice.active {
       border-color: var(--accent);
-      outline: 2px solid rgba(34, 197, 94, 0.28);
-      background: rgba(34, 197, 94, 0.08);
+      outline: 2px solid rgba(34,197,94,0.25);
+      background: rgba(34,197,94,0.1);
     }
     .choice strong { display: block; font-size: 14px; }
     .choice span { color: var(--muted); font-size: 12px; }
-    label { display: block; font-size: 13px; margin: 12px 0 5px; color: #cbd5e1; }
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+    label { display: block; font-size: 13px; margin: 11px 0 5px; color: #cbd5e1; }
     input {
       width: 100%;
       padding: 11px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: #0f172a;
+      background: #0a1220;
       color: var(--text);
       font-size: 14px;
     }
     .acct-box {
-      background: #0f172a;
+      background: #0a1220;
       border: 1px dashed var(--accent);
       border-radius: 12px;
       padding: 14px;
@@ -102,7 +151,7 @@
     }
     .acct-num {
       font-size: 16px;
-      font-weight: 700;
+      font-weight: 800;
       color: #86efac;
       word-break: break-all;
     }
@@ -110,7 +159,7 @@
       padding: 7px 11px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--card);
+      background: var(--card-2);
       color: var(--text);
       cursor: pointer;
       font-size: 12px;
@@ -119,37 +168,55 @@
     .nav {
       display: flex;
       gap: 10px;
-      margin-top: 16px;
+      margin-top: 15px;
     }
     button.btn {
       flex: 1;
-      padding: 13px;
+      padding: 12px;
       border: none;
       border-radius: 11px;
       font-weight: 700;
-      font-size: 15px;
+      font-size: 14px;
       cursor: pointer;
     }
-    button.primary { background: var(--accent); color: var(--accent-dark); }
-    button.secondary { background: #334155; color: var(--text); }
+    button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--accent-dark); }
+    button.secondary { background: #263653; color: var(--text); }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     .summary {
-      font-size: 13px;
+      font-size: 12px;
       color: #cbd5e1;
-      background: #0f172a;
+      background: #0a1220;
       border-radius: 10px;
       padding: 10px 12px;
       margin-bottom: 12px;
       border: 1px solid var(--border);
     }
-    .msg { margin-top: 12px; font-size: 13px; }
+    .history-item {
+      border-top: 1px solid var(--border);
+      padding: 8px 0;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .history-item:first-child { border-top: none; }
+    .msg { margin-top: 10px; font-size: 13px; }
     .ok { color: var(--accent); }
     .err { color: var(--danger); }
   </style>
 </head>
 <body>
-  <h1>Nehmya Top-Up</h1>
-  <div class="sub">ደረጃ በደረጃ የeFootball ኮይን ማዘዣ</div>
+  <header class="hero">
+    <div>
+      <div class="brand-tag">⚽ eFootball JP • Official Top-Up</div>
+      <h1>Nehmya Top-Up</h1>
+      <div class="sub">ፈጣንና አስተማማኝ የኮይን ማዘዣ</div>
+    </div>
+    <div class="profile-chip" id="profileChip">
+      <strong id="profName">Guest Player</strong>
+      <span id="profSub">TG Profile</span>
+    </div>
+  </header>
 
   <div class="steps" id="stepPills">
     <div class="step-pill active">1. ኮይን</div>
@@ -170,16 +237,13 @@
   <!-- PAGE 2: EMAIL & PASSWORD -->
   <section class="card page" id="page2">
     <div class="summary" id="sumPage2"></div>
-    <div style="font-weight:700;margin-bottom:6px;">የKonami / አካውንት መረጃ</div>
+    <div style="font-weight:700;margin-bottom:4px;">የKonami / አካውንት መረጃ</div>
 
     <label for="email">Account Email</label>
     <input type="email" id="email" required placeholder="example@gmail.com" />
 
     <label for="password">Account Password</label>
     <input type="password" id="password" required placeholder="የአካውንት ፓስወርድ" />
-
-    <label for="postal">Postal Code (Japan)</label>
-    <input type="text" id="postal" required placeholder="ምሳሌ: 100-0001" />
 
     <div class="nav">
       <button type="button" class="btn secondary" onclick="goPage(1)">← ተመለስ</button>
@@ -225,6 +289,15 @@
     <div id="statusMsg" class="msg"></div>
   </form>
 
+  <!-- CUSTOMER PROFILE & RECENT ORDERS -->
+  <section class="card" id="profileCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div style="font-weight:700;font-size:14px;">የእኔ ፕሮፋይል እና ትዕዛዞች</div>
+      <button type="button" class="copy-btn" onclick="loadOrderHistory()">Refresh</button>
+    </div>
+    <div id="historyList" style="color:var(--muted);font-size:12px;">የቅርብ ትዕዛዞች እዚህ ይታያሉ።</div>
+  </section>
+
   <script>
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxsew_ice17N4ErCMNN8LvGQDN3TGjYtVBSk6PehS7kke13DpBXabNf2xMsw6tU6T8/exec';
     const SHARED_SECRET = 'nehmya_topup_2026_secret';
@@ -245,11 +318,11 @@
     const HOLDER_NAME = 'NATNAEL GEBRU HAILEMICHAEL';
 
     const PAYMENT_ACCOUNTS = {
-      Telebirr: { label: 'Telebirr', account: '0946422826', holder: HOLDER_NAME },
-      CBE: { label: 'Commercial Bank of Ethiopia', account: '1000637489244', holder: HOLDER_NAME },
-      Abyssinia: { label: 'Bank of Abyssinia', account: '199601838', holder: HOLDER_NAME },
-      Awash: { label: 'Awash Bank', account: '013201579879200', holder: HOLDER_NAME },
-      Coop: { label: 'Cooperative Bank of Oromia', account: '1011700253983', holder: HOLDER_NAME }
+      Telebirr: { label: 'Telebirr', account: '0946422826', holder: HOLDER_NAME, color: '#0ea5e9' },
+      CBE: { label: 'Commercial Bank of Ethiopia', account: '1000637489244', holder: HOLDER_NAME, color: '#7c3aed' },
+      Abyssinia: { label: 'Bank of Abyssinia', account: '199601838', holder: HOLDER_NAME, color: '#d97706' },
+      Awash: { label: 'Awash Bank', account: '013201579879200', holder: HOLDER_NAME, color: '#2563eb' },
+      Coop: { label: 'Cooperative Bank of Oromia', account: '1011700253983', holder: HOLDER_NAME, color: '#16a34a' }
     };
 
     let selectedPkg = PACKAGES[0];
@@ -257,13 +330,24 @@
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : {};
+
+    function initProfile() {
+      const fullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || 'Guest Player';
+      document.getElementById('profName').textContent = fullName;
+      document.getElementById('profSub').textContent = tgUser.username ? '@' + tgUser.username : (tgUser.id ? 'ID: ' + tgUser.id : 'Mini App');
+
+      const saved = JSON.parse(localStorage.getItem('nehmya_profile') || '{}');
+      if (saved.email) document.getElementById('email').value = saved.email;
+      renderLocalHistory();
+    }
 
     const pkgContainer = document.getElementById('packages');
     PACKAGES.forEach((p, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'choice' + (idx === 0 ? ' active' : '');
-      btn.innerHTML = `<strong>${p.name}</strong><span>${p.etb.toLocaleString()} ETB</span>`;
+      btn.innerHTML = `<div class="badge" style="background:#1e3a8a;">⚽ COIN</div><strong>${p.name}</strong><span>${p.etb.toLocaleString()} ETB</span>`;
       btn.onclick = () => {
         document.querySelectorAll('#packages .choice').forEach(el => el.classList.remove('active'));
         btn.classList.add('active');
@@ -279,7 +363,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'choice' + (idx === 0 ? ' active' : '');
-      btn.innerHTML = `<strong>${key}</strong><span>${item.label}</span>`;
+      btn.innerHTML = `<div class="badge" style="background:${item.color};">${key.toUpperCase()}</div><strong>${item.label}</strong><span>${item.account}</span>`;
       btn.onclick = () => {
         document.querySelectorAll('#methods .choice').forEach(el => el.classList.remove('active'));
         btn.classList.add('active');
@@ -302,11 +386,11 @@
     function validatePage2() {
       const email = document.getElementById('email').value.trim();
       const pass = document.getElementById('password').value.trim();
-      const postal = document.getElementById('postal').value.trim();
-      if (!email || !pass || !postal) {
-        alert('እባክህ Email፣ Password እና Postal Code በትክክል ሙላ።');
+      if (!email || !pass) {
+        alert('እባክህ Email እና Password በትክክል ሙላ።');
         return;
       }
+      localStorage.setItem('nehmya_profile', JSON.stringify({ email }));
       goPage(3);
     }
 
@@ -346,6 +430,42 @@
       });
     }
 
+    function saveLocalHistory(order) {
+      const list = JSON.parse(localStorage.getItem('nehmya_orders') || '[]');
+      list.unshift(order);
+      localStorage.setItem('nehmya_orders', JSON.stringify(list.slice(0, 10)));
+      renderLocalHistory();
+    }
+
+    function renderLocalHistory() {
+      const list = JSON.parse(localStorage.getItem('nehmya_orders') || '[]');
+      const box = document.getElementById('historyList');
+      if (!list.length) {
+        box.textContent = 'እስካሁን የተመዘገበ ትዕዛዝ የለም።';
+        return;
+      }
+      box.innerHTML = list.map(o => `
+        <div class="history-item">
+          <div><b>${o.packageName}</b> • ${o.paymentMethod}<br><span style="color:var(--muted)">${o.orderId}</span></div>
+          <div style="text-align:right;color:#86efac;">${Number(o.amountEtb).toLocaleString()} ETB<br><span style="color:var(--muted)">${o.status || 'Sent'}</span></div>
+        </div>
+      `).join('');
+    }
+
+    async function loadOrderHistory() {
+      renderLocalHistory();
+      if (!tgUser.id) return;
+      try {
+        const url = `${WEB_APP_URL}?action=orders&tgUserId=${encodeURIComponent(tgUser.id)}&secret=${encodeURIComponent(SHARED_SECRET)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && Array.isArray(data.orders) && data.orders.length) {
+          localStorage.setItem('nehmya_orders', JSON.stringify(data.orders.slice(0, 10)));
+          renderLocalHistory();
+        }
+      } catch (_) {}
+    }
+
     document.getElementById('page4').addEventListener('submit', async (e) => {
       e.preventDefault();
       const statusEl = document.getElementById('statusMsg');
@@ -357,17 +477,16 @@
       try {
         const file = document.getElementById('receipt').files[0];
         const receipt = file ? await fileToBase64(file) : { base64: '', mime: '' };
-        const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : {};
 
         const payload = {
           secret: SHARED_SECRET,
           tgUserId: tgUser.id || '',
           tgUsername: tgUser.username || '',
+          tgName: [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' '),
           packageName: selectedPkg.name,
           amountEtb: selectedPkg.etb,
           accountEmail: document.getElementById('email').value.trim(),
           accountPassword: document.getElementById('password').value.trim(),
-          postalCode: document.getElementById('postal').value.trim(),
           paymentMethod: selectedMethod,
           txRef: document.getElementById('txRef').value.trim(),
           receiptBase64: receipt.base64,
@@ -384,7 +503,17 @@
         if (data.ok) {
           statusEl.className = 'msg ok';
           statusEl.textContent = `ትዕዛዝ ተመዝግቧል! Order ID: ${data.orderId}`;
-          e.target.reset();
+          saveLocalHistory({
+            orderId: data.orderId,
+            packageName: selectedPkg.name,
+            amountEtb: selectedPkg.etb,
+            paymentMethod: selectedMethod,
+            status: 'Pending'
+          });
+          document.getElementById('password').value = '';
+          document.getElementById('txRef').value = '';
+          document.getElementById('receipt').value = '';
+          goPage(1);
         } else {
           throw new Error(data.error || 'መላክ አልተሳካም');
         }
@@ -396,7 +525,9 @@
       }
     });
 
+    initProfile();
     updateSummaries();
+    loadOrderHistory();
   </script>
 </body>
 </html>
