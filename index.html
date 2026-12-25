@@ -1,1 +1,220 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nehmya Top-Up Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .pkg {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #0f172a;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+    }
+    .pkg.active {
+      border-color: var(--accent);
+      outline: 2px solid rgba(34, 197, 94, 0.25);
+    }
+    .pkg strong { display: block; font-size: 14px; }
+    .pkg span { color: var(--muted); font-size: 12px; }
+    label { display: block; font-size: 13px; margin: 10px 0 4px; color: #cbd5e1; }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 14px;
+    }
+    button.submit {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button.submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    .msg { margin-top: 10px; font-size: 13px; }
+    .ok { color: var(--accent); }
+    .err { color: var(--danger); }
+  </style>
+</head>
+<body>
+  <h1>Nehmya Top-Up</h1>
+  <div class="sub">Japan-region eFootball coin order form</div>
 
+  <div class="card">
+    <div style="font-weight:600;margin-bottom:8px;">1. ፓኬጅ ምረጥ</div>
+    <div class="grid" id="packages"></div>
+  </div>
+
+  <form class="card" id="orderForm">
+    <div style="font-weight:600;">2. የአካውንት እና የክፍያ መረጃ</div>
+
+    <label for="email">Account Email</label>
+    <input type="email" id="email" required placeholder="example@gmail.com" />
+
+    <label for="postal">Postal Code (Japan)</label>
+    <input type="text" id="postal" required placeholder="ምሳሌ: 100-0001 ወይም 1000001" />
+
+    <label for="method">Payment Method</label>
+    <select id="method" required>
+      <option value="Telebirr">Telebirr</option>
+      <option value="CBE">Commercial Bank of Ethiopia (CBE)</option>
+      <option value="Abyssinia">Bank of Abyssinia</option>
+      <option value="Awash">Awash Bank</option>
+      <option value="Coop">Cooperative Bank of Oromia (Coop)</option>
+      <option value="Cash">Cash</option>
+    </select>
+
+    <label for="txRef">Transaction Ref (አማራጭ)</label>
+    <input type="text" id="txRef" placeholder="FT26..." />
+
+    <label for="receipt">የክፍያ ደረሰኝ ፎቶ</label>
+    <input type="file" id="receipt" accept="image/*" required />
+
+    <div style="margin-top:14px;">
+      <button type="submit" class="submit" id="submitBtn">ትዕዛዝ ላክ</button>
+    </div>
+    <div id="statusMsg" class="msg"></div>
+  </form>
+
+  <script>
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxsew_ice17N4ErCMNN8LvGQdN3TGjYtVBSk6PehS7kKel3DpBXabNf2xMsw6tU6T8/exec';
+    const SHARED_SECRET = 'nehmya_topup_2026_secret';
+
+    const PACKAGES = [
+      { name: '105 Coins', etb: 250 },
+      { name: '1050 Coins', etb: 2300 },
+      { name: '2130 Coins', etb: 4500 },
+      { name: '3250 Coins', etb: 6800 },
+      { name: '5700 Coins', etb: 11800 },
+      { name: '12000 Coins', etb: 24500 },
+      { name: '30000 Coins', etb: 59000 }
+    ];
+
+    let selectedPkg = PACKAGES[0];
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const pkgContainer = document.getElementById('packages');
+    PACKAGES.forEach((p, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pkg' + (idx === 0 ? ' active' : '');
+      btn.innerHTML = `<strong>${p.name}</strong><span>${p.etb.toLocaleString()} ETB</span>`;
+      btn.onclick = () => {
+        document.querySelectorAll('.pkg').forEach(el => el.classList.remove('active'));
+        btn.classList.add('active');
+        selectedPkg = p;
+      };
+      pkgContainer.appendChild(btn);
+    });
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const base64 = result.split(',')[1] || '';
+          resolve({ base64, mime: file.type || 'image/jpeg' });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('orderForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById('statusMsg');
+      const submitBtn = document.getElementById('submitBtn');
+      statusEl.className = 'msg';
+      statusEl.textContent = 'እየተላከ ነው...';
+      submitBtn.disabled = true;
+
+      try {
+        const fileInput = document.getElementById('receipt');
+        const file = fileInput.files[0];
+        const receipt = file ? await fileToBase64(file) : { base64: '', mime: '' };
+
+        const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : {};
+        const payload = {
+          secret: SHARED_SECRET,
+          tgUserId: tgUser.id || '',
+          tgUsername: tgUser.username || '',
+          packageName: selectedPkg.name,
+          amountEtb: selectedPkg.etb,
+          accountEmail: document.getElementById('email').value.trim(),
+          postalCode: document.getElementById('postal').value.trim(),
+          paymentMethod: document.getElementById('method').value,
+          txRef: document.getElementById('txRef').value.trim(),
+          receiptBase64: receipt.base64,
+          receiptMime: receipt.mime
+        };
+
+        const res = await fetch(WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          statusEl.className = 'msg ok';
+          statusEl.textContent = `ትዕዛዝ ተመዝግቧል! Order ID: ${data.orderId}`;
+          e.target.reset();
+        } else {
+          throw new Error(data.error || 'መላክ አልተሳካም');
+        }
+      } catch (err) {
+        statusEl.className = 'msg err';
+        statusEl.textContent = 'ስህተት: ' + err.message;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
