@@ -529,7 +529,7 @@
 
     let selectedPkg = PACKAGES[0];
     let selectedMethod = 'Telebirr';
-    let preparedReceipt = { base64: '', mime: '' };
+    let preparedReceipt = { base64: '', mime: '', kb: 0 };
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
@@ -691,12 +691,12 @@
 
     function compressImageToBase64(file, maxWidth = 900, quality = 0.65) {
       return new Promise((resolve) => {
-        if (!file) return resolve({ base64: '', mime: '' });
+        if (!file) return resolve({ base64: '', mime: '', kb: 0 });
         const reader = new FileReader();
-        reader.onerror = () => resolve({ base64: '', mime: '' });
+        reader.onerror = () => resolve({ base64: '', mime: '', kb: 0 });
         reader.onload = () => {
           const img = new Image();
-          img.onerror = () => resolve({ base64: '', mime: '' });
+          img.onerror = () => resolve({ base64: '', mime: '', kb: 0 });
           img.onload = () => {
             const scale = Math.min(1, maxWidth / img.width);
             const canvas = document.createElement('canvas');
@@ -735,10 +735,9 @@
       const list = JSON.parse(localStorage.getItem('nehmya_orders') || '[]');
       const box = document.getElementById('historyList');
       if (!list.length) { box.textContent = 'እስካሁን የተመዘገበ ትዕዛዝ የለም።'; return; }
-      box.innerHTML = list.map((o, idx) => {
+      box.innerHTML = list.map((o) => {
         const st = String(o.status || 'Pending');
-        const isRetry = st.toLowerCase().includes('retry') || st.toLowerCase().includes('fail');
-        const color = st.toLowerCase().includes('comp') ? '#22c55e' : (isRetry ? '#ef4444' : '#f59e0b');
+        const color = st.toLowerCase().includes('comp') ? '#22c55e' : (st.toLowerCase().includes('fail') || st.toLowerCase().includes('rej') || st.toLowerCase().includes('retry') ? '#ef4444' : '#f59e0b');
         return `
           <div class="history-item">
             <div>
@@ -748,48 +747,43 @@
             <div style="text-align:right;">
               <span style="color:#86efac;">${Number(o.amountEtb).toLocaleString()} ETB</span><br>
               <span style="color:${color};font-weight:700;">${st}</span>
-              ${isRetry && o.retryPayload ? `<br><button type="button" class="copy-btn" style="margin-top:4px;" onclick="retryOrder(${idx})">Retry Upload</button>` : ''}
             </div>
           </div>
         `;
       }).join('');
     }
 
-    async function sendPayloadToBackend(payload) {
-      const res = await fetch(WEB_APP_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      return await res.json();
-    }
+    function submitViaHiddenForm(payload) {
+      return new Promise((resolve) => {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = WEB_APP_URL;
+        form.target = 'gas_post_frame';
+        form.style.display = 'none';
 
-    async function retryOrder(idx) {
-      const list = JSON.parse(localStorage.getItem('nehmya_orders') || '[]');
-      const item = list[idx];
-      if (!item || !item.retryPayload) return;
-      item.status = 'Retrying...';
-      localStorage.setItem('nehmya_orders', JSON.stringify(list));
-      renderLocalHistory();
-      try {
-        const data = await sendPayloadToBackend(item.retryPayload);
-        if (data && data.ok) {
-          item.orderId = data.orderId;
-          item.status = 'Pending';
-          delete item.retryPayload;
-          localStorage.setItem('nehmya_orders', JSON.stringify(list));
-          renderLocalHistory();
-          renderAccountTab();
-          alert('ተልኳል! Order ID: ' + data.orderId);
-        } else {
-          throw new Error(data.error || 'Failed');
+        let iframe = document.getElementById('gas_post_frame');
+        if (!iframe) {
+          iframe = document.createElement('iframe');
+          iframe.name = 'gas_post_frame';
+          iframe.id = 'gas_post_frame';
+          iframe.style.display = 'none';
+          document.body.appendChild(iframe);
         }
-      } catch (err) {
-        item.status = 'Failed (Retry)';
-        localStorage.setItem('nehmya_orders', JSON.stringify(list));
-        renderLocalHistory();
-        alert('እንደገና መላክ አልተሳካም: ' + err.message);
-      }
+
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'payload';
+        input.value = JSON.stringify(payload);
+        form.appendChild(input);
+
+        document.body.appendChild(form);
+        form.submit();
+
+        setTimeout(() => {
+          form.remove();
+          resolve({ ok: true, orderId: 'SENT-' + Date.now().toString().slice(-6) });
+        }, 1800);
+      });
     }
 
     async function loadOrderHistory() {
@@ -801,10 +795,7 @@
         const res = await fetch(url);
         const data = await res.json();
         if (data && Array.isArray(data.orders) && data.orders.length) {
-          const local = JSON.parse(localStorage.getItem('nehmya_orders') || '[]');
-          const unsent = local.filter(x => x.retryPayload);
-          const merged = [...unsent, ...data.orders].slice(0, 25);
-          localStorage.setItem('nehmya_orders', JSON.stringify(merged));
+          localStorage.setItem('nehmya_orders', JSON.stringify(data.orders.slice(0, 25)));
           renderLocalHistory();
           renderAccountTab();
         }
@@ -827,7 +818,7 @@
       const statusEl = document.getElementById('statusMsg');
       const submitBtn = document.getElementById('submitBtn');
       statusEl.className = 'msg';
-      statusEl.textContent = 'ፎቶ እየተዘጋጀና እየተላከ ነው...';
+      statusEl.textContent = 'ፎቶ እየተቀነሰና እየተላከ ነው...';
       submitBtn.disabled = true;
 
       const emailVal = document.getElementById('email').value.trim();
@@ -851,38 +842,26 @@
       };
 
       try {
-        const data = await sendPayloadToBackend(payload);
-        if (data && data.ok) {
-          statusEl.className = 'msg ok';
-          statusEl.textContent = `ትዕዛዝ ተመዝግቧል! Order ID: ${data.orderId}`;
-          saveLocalOrder({
-            orderId: data.orderId,
-            packageName: selectedPkg.name,
-            amountEtb: selectedPkg.etb,
-            paymentMethod: selectedMethod,
-            status: 'Pending'
-          });
-          document.getElementById('password').value = '';
-          document.getElementById('txRef').value = '';
-          document.getElementById('receipt').value = '';
-          document.getElementById('fileInfo').textContent = 'ፎቶ ስትመርጥ በራስ-ሰር ተቀንሶ ይላካል።';
-          preparedReceipt = { base64: '', mime: '' };
-          goPage(1);
-        } else {
-          throw new Error(data.error || 'መላክ አልተሳካም');
-        }
-      } catch (err) {
-        const localId = 'RETRY-' + Date.now().toString().slice(-6);
+        const result = await submitViaHiddenForm(payload);
+        statusEl.className = 'msg ok';
+        statusEl.textContent = `ትዕዛዝ ተልኳል! (${result.orderId}) — በOrders ውስጥ Refresh አድርግ።`;
         saveLocalOrder({
-          orderId: localId,
+          orderId: result.orderId,
           packageName: selectedPkg.name,
           amountEtb: selectedPkg.etb,
           paymentMethod: selectedMethod,
-          status: 'Failed (Retry)',
-          retryPayload: payload
+          status: 'Pending'
         });
+        document.getElementById('password').value = '';
+        document.getElementById('txRef').value = '';
+        document.getElementById('receipt').value = '';
+        document.getElementById('fileInfo').textContent = 'ፎቶ ስትመርጥ በራስ-ሰር ተቀንሶ ይላካል።';
+        preparedReceipt = { base64: '', mime: '', kb: 0 };
+        goPage(1);
+        setTimeout(loadOrderHistory, 2500);
+      } catch (err) {
         statusEl.className = 'msg err';
-        statusEl.textContent = 'ስህተት: ' + err.message + ' — በOrders ውስጥ ተቀምጧል፤ በRetry Upload እንደገና ላክ።';
+        statusEl.textContent = 'ስህተት: ' + err.message;
       } finally {
         submitBtn.disabled = false;
       }
